@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "globus-cz-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local MCP server for Czech Globus Online grocery search, unit prices, Můj Globus deals and cart management"
 readme = "README.md"
 license = "MIT"

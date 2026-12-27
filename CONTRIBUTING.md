@@ -24,3 +24,15 @@ For an optional live check, run `uv run python tests/smoke.py`. It searches the 
 - Add a small regression test using invented data. Do not commit full storefront pages, account data, profiles, screenshots or request logs.
 - Keep MCP stdout reserved for protocol messages. Keep authentication in the local browser and checkout under user control.
 - Run the checks above. Include `uv.lock` if dependencies changed.
+
+## Docker checks
+
+Run these commands from the repository root with a local Docker engine.
+
+```sh
+docker build -t globus-cz-mcp:local .
+python3 tests/docker_smoke.py globus-cz-mcp:local
+docker run --rm -i --network=none --shm-size=1g --entrypoint python globus-cz-mcp:local - < tests/session_test.py
+```
+
+The Docker workflow builds and tests on native AMD64 and ARM64 runners. A manual run on a branch tests without publishing. Pushing a stable version tag publishes the architecture images, then the combined manifest after both pass. Keep the image tag in the documentation in sync with the package version.

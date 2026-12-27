@@ -1,0 +1,73 @@
+name: Docker
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/slenky/globus-cz-mcp
+
+jobs:
+  image:
+    name: Test ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build native image
+        run: |
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -t local/globus:test .
+          test "$(docker image inspect local/globus:test --format '{{.Architecture}}')" = "${{ matrix.arch }}"
+      - name: Verify MCP and headless browser offline
+        run: |
+          python3 tests/docker_smoke.py local/globus:test
+          docker run --rm -i --network=none --shm-size=1g --entrypoint python local/globus:test - < tests/session_test.py
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: github.ref_type == 'tag'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish tested architecture
+        if: github.ref_type == 'tag'
+        run: |
+          ref="$IMAGE:sha-$GITHUB_SHA-${{ matrix.arch }}"
+          docker tag local/globus:test "$ref"
+          docker push "$ref"
+
+  publish:
+    needs: image
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish multi-platform tags
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          docker buildx imagetools create \
+            -t "$IMAGE:${GITHUB_REF_NAME#v}" -t "$IMAGE:$GITHUB_REF_NAME" -t "$IMAGE:latest" \
+            "$IMAGE:sha-$GITHUB_SHA-amd64" "$IMAGE:sha-$GITHUB_SHA-arm64"
+          docker buildx imagetools inspect "$IMAGE:latest" --raw | jq -e \
+            '([.manifests[].platform | select(.os=="linux") | .architecture] | unique) == ["amd64","arm64"]'

@@ -134,6 +134,16 @@ def auth_status() -> dict[str, object]:
 
 
 def start_window(mode):
+    if os.getenv("GLOBUS_CONTAINER") == "1":
+        return {
+            "window": "manual_viewer_required",
+            "next": (
+                f"Run the documented Docker viewer with {mode} in a local terminal "
+                "using the same /data volume. Only publish port 6080 on 127.0.0.1. "
+                "Close Chromium before using the profile again. "
+                "Do not send passwords or codes in chat."
+            ),
+        }
     # The helper owns the Chromium process and never sends page contents to the MCP client.
     with profile_lock():
         pass

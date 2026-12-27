@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!LICENSE
+!README.md
+!pyproject.toml
+!uv.lock
+!src/
+!src/globus_cz_mcp/
+!src/globus_cz_mcp/*.py
+!docker/
+!docker/entrypoint.sh

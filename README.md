@@ -14,6 +14,30 @@ A **200 g** pack at **29.90 Kč** costs **149.50 Kč/kg**. Four **250 g** packs 
 
 ## Install
 
+### Docker · Windows, macOS and Linux
+
+[GHCR image](https://github.com/slenky/globus-cz-mcp/pkgs/container/globus-cz-mcp) · [Docker setup, sign-in and cart viewer](DOCKER.md)
+
+The image includes Python, Chromium and the server. Docker selects the AMD64 or ARM64 build automatically. Use Linux containers on Windows. Choose one client command after pulling the image.
+
+```sh
+docker pull ghcr.io/slenky/globus-cz-mcp:0.2.0
+```
+
+**Claude Code**
+
+```sh
+claude mcp add --scope user --transport stdio globus-cz -- docker run --rm -i --shm-size=1g -v globus-cz-profile:/data ghcr.io/slenky/globus-cz-mcp:0.2.0
+```
+
+**Codex**
+
+```sh
+codex mcp add globus-cz -- docker run --rm -i --shm-size=1g -v globus-cz-profile:/data ghcr.io/slenky/globus-cz-mcp:0.2.0
+```
+
+### Native installation · macOS and Linux
+
 Use [uv](https://docs.astral.sh/uv/getting-started/installation/) on macOS or Linux with Python 3.12 or newer. A graphical desktop is required for login and manual checkout. The profile lock uses POSIX `fcntl`.
 
 ```sh
@@ -57,6 +81,8 @@ Use the absolute path printed by `echo "$PWD/.venv/bin/globus-cz-mcp"`. Adapt th
 Restart the client or open a new chat. Try `search_products(query="ovesné vločky", limit=5)` as a guest. Search terms should be Czech. No API key is needed.
 
 ## Use Můj Globus
+
+Docker users can [open the local browser viewer](DOCKER.md#sign-in-or-review-a-cart). The following steps apply to native installations.
 
 1. Ask your client to run `login` or run `.venv/bin/globus-cz-mcp --login`.
 2. Verify the official site at `ucet.globus.cz`. Enter credentials and codes only in Chromium. Wait for the storefront to return, then close the window.

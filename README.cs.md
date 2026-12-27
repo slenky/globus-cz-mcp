@@ -4,7 +4,29 @@
 
 Neoficiální MCP server pro český [Globus Online](https://globusonline.cz/). Umí porovnat ceny za kilogram nebo litr, vyhledat akce, zohlednit ceny Můj Globus a připravit košík. Objednávku dokončíte sami v prohlížeči.
 
-## Instalace
+## Docker pro Windows, macOS a Linux
+
+Obraz obsahuje Chromium i Python. Docker automaticky vybere AMD64 nebo ARM64. Ve Windows zapněte v Docker Desktopu linuxové kontejnery.
+
+```sh
+docker pull ghcr.io/slenky/globus-cz-mcp:0.2.0
+```
+
+Pro Claude Code spusťte tento příkaz.
+
+```sh
+claude mcp add --scope user --transport stdio globus-cz -- docker run --rm -i --shm-size=1g -v globus-cz-profile:/data ghcr.io/slenky/globus-cz-mcp:0.2.0
+```
+
+Pro Codex použijte následující příkaz.
+
+```sh
+codex mcp add globus-cz -- docker run --rm -i --shm-size=1g -v globus-cz-profile:/data ghcr.io/slenky/globus-cz-mcp:0.2.0
+```
+
+Přihlášení probíhá přes [místní prohlížeč](DOCKER.md#sign-in-or-review-a-cart). Profil zůstane v samostatném svazku `globus-cz-profile`. Po přihlášení zavřete Chromium uvnitř okna pomocí Ctrl+W.
+
+## Instalace bez Dockeru na macOS a Linuxu
 
 Potřebujete macOS nebo Linux, Python 3.12 nebo novější a [uv](https://docs.astral.sh/uv/getting-started/installation/). Pro přihlášení je třeba grafické prostředí.
 
