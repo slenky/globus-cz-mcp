@@ -1,0 +1,33 @@
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "globus-cz-mcp"
+version = "0.1.0"
+description = "Local MCP server for Czech Globus Online grocery search, unit prices, Můj Globus deals and cart management"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "slenky" }]
+keywords = ["mcp", "globus", "groceries", "czechia", "playwright"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+]
+dependencies = ["mcp>=1.12,<2", "playwright>=1.55,<2"]
+
+[project.scripts]
+globus-cz-mcp = "globus_cz_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/slenky/globus-cz-mcp"
+Issues = "https://github.com/slenky/globus-cz-mcp/issues"
+
+[dependency-groups]
+dev = ["ruff>=0.12"]
+
+[tool.ruff.lint]
+extend-select = ["I"]
